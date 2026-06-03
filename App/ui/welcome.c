@@ -325,6 +325,9 @@ void UI_DisplayWelcome(void)
 
         UI_PrintStringSmallNormal(DisplayVersion, version_x, 0, 4);
 
+        sprintf(WelcomeString3, "%s %.5s", __DATE__, __TIME__);
+        GUI_DisplaySmallest(WelcomeString3, (uint8_t)((128u - strlen(WelcomeString3) * 4u) / 2u), 41, false, true);
+
         if (capsule_left > 0u)
         {
             UI_DrawLineBuffer(gFrameBuffer, 0, 35, capsule_left - 1u, 35, 1);
