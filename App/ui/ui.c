@@ -33,6 +33,10 @@
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
     #include "app/rxtx_log.h"
 #endif
+#ifdef ENABLE_FEAT_ELW_CW
+    #include "app/cw.h"
+    void UI_DisplayCwChat(void);
+#endif
 #include "ui/inputbox.h"
 #include "ui/main.h"
 #include "ui/menu.h"
@@ -63,6 +67,10 @@ void (*const UI_DisplayFunctions[])(void) = {
 
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG
     [DISPLAY_RXTX_LOG] = &UI_DisplayRxTxLog,
+#endif
+
+#ifdef ENABLE_FEAT_ELW_CW
+    [DISPLAY_CW_CHAT] = &UI_DisplayCwChat,
 #endif
 };
 
