@@ -17,3 +17,6 @@ __pycache__/
 
 .DS_Store
 AGENTS.md
+
+# UI test artefacts (regenerated on failure)
+sim/golden/failed/
