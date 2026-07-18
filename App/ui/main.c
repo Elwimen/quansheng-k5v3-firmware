@@ -1256,11 +1256,15 @@ static void UI_PrintScanRangeCss(char *String, uint8_t LabelX, uint8_t ValueX, u
 }
 #endif
 
+uint16_t gChNameScrollOfs = 0;     // channel-name marquee pixel offset (advanced by the 10ms clock)
+bool     gChNameScrolling  = false; // set each redraw when a long name is actually scrolling
+
 void UI_DisplayMain(void)
 {
     char               String[22];
 
     center_line = CENTER_LINE_NONE;
+    gChNameScrolling = false;   // recomputed below if a long channel name is shown
 
 #ifdef ENABLE_FEAT_F4HWN_SCAN_PROGRESS
     if (gScanStateDir == SCAN_OFF)
@@ -1771,35 +1775,62 @@ void UI_DisplayMain(void)
                     case MDF_NAME:      // show the channel name
                     case MDF_NAME_FREQ: // show the channel name and frequency
 
-                        SETTINGS_FetchChannelName(String, gEeprom.ScreenChannel[vfo_num]);
+                        SETTINGS_FetchChannelName(String, gEeprom.ScreenChannel[vfo_num], 16);
                         if (String[0] == 0)
                         {   // no channel name, show the channel number instead
                             sprintf(String, "CH-%04u", gEeprom.ScreenChannel[vfo_num] + 1);
                         }
 
+                        // marquee: names longer than the 10-char window scroll when
+                        // ChNScr speed > 0; otherwise fall back to the static clip.
+                        const uint8_t nameLen = strlen(String);
+                        const bool    scrollName =
+                            (gEeprom.CH_NAME_SCROLL > 0) && (nameLen > 10);
+                        if (scrollName)
+                            gChNameScrolling = true;   // keep the marquee clock alive
+
                         if (gEeprom.CHANNEL_DISPLAY_MODE == MDF_NAME) {
-                            String[10] = 0;
-                            UI_PrintString(String, 33, 0, line, 8);
+                            if (scrollName) {
+                                UI_PrintStringScroll(String, 33, line, 10 * 8, gChNameScrollOfs, true, false);
+                            } else {
+                                String[10] = 0;   // clip to the 10-char window (scroll off)
+                                UI_PrintString(String, 33, 0, line, 8);
+                            }
                         }
                         else {
 #ifdef ENABLE_FEAT_F4HWN
                             if (isMainOnly())
                             {
-                                String[10] = 0;
-                                UI_PrintString(String, 33, 0, line, 8);
+                                if (scrollName) {
+                                    UI_PrintStringScroll(String, 33, line, 10 * 8, gChNameScrollOfs, true, false);
+                                } else {
+                                    String[10] = 0;   // clip to the 10-char window (scroll off)
+                                    UI_PrintString(String, 33, 0, line, 8);
+                                }
                             }
                             else
                             {
-                                if(activeTxVFO == vfo_num) {
-                                    UI_PrintStringSmallBold(String, 32 + 4, 0, line);
+                                if (scrollName) {
+                                    UI_PrintStringScroll(String, 32 + 4, line, 10 * 7, gChNameScrollOfs, false, activeTxVFO == vfo_num);
                                 }
-                                else
-                                {
-                                    UI_PrintStringSmallNormal(String, 32 + 4, 0, line);     
+                                else {
+                                    String[10] = 0;   // clip to the 10-char window (scroll off)
+                                    if(activeTxVFO == vfo_num) {
+                                        UI_PrintStringSmallBold(String, 32 + 4, 0, line);
+                                    }
+                                    else
+                                    {
+                                        UI_PrintStringSmallNormal(String, 32 + 4, 0, line);
+                                    }
                                 }
                             }
 #else
-                            UI_PrintStringSmallBold(String, 32 + 4, 0, line);
+                            if (scrollName) {
+                                UI_PrintStringScroll(String, 32 + 4, line, 10 * 7, gChNameScrollOfs, false, true);
+                            } else {
+                                String[10] = 0;   // clip to the 10-char window (scroll off)
+                                UI_PrintStringSmallBold(String, 32 + 4, 0, line);
+                            }
 #endif
 
 #ifdef ENABLE_FEAT_F4HWN

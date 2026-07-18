@@ -164,6 +164,8 @@ enum
     MENU_F2LONG,
     MENU_MLONG,
     MENU_BATTYP,
+    MENU_CH_NAME_SCROLL,   // main-screen channel-name ticker rate (steps/s)
+    MENU_CH_NAME_STEP,     // channel-name ticker pixels-per-step
 #if defined(ENABLE_FEAT_F4HWN) && defined(ENABLE_FEAT_F4HWN_LOGO_SAV)
     MENU_SET_SAV,
 #endif

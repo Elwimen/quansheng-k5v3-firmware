@@ -310,6 +310,12 @@ gEeprom.FreqChannel[1]   = IS_FREQ_CHANNEL(Data16[5]) ? Data16[5] : (FREQ_CHANNE
     gEeprom.TX_VFO                         = (Data[3] <  2) ? Data[3] : 0;
     gEeprom.BATTERY_TYPE                   = (Data[4] < BATTERY_TYPE_UNKNOWN) ? Data[4] : BATTERY_TYPE_1600_MAH;
 
+    // 0EAD/0EAE (spare bytes in the 0EA8 block): channel-name marquee.
+    // [0] = steps/s (0 = off), [1] = px/step. Blank flash (0xFF) -> defaults.
+    PY25Q16_ReadBuffer(0x00A0A8 + 0x1D, Data, 2);
+    gEeprom.CH_NAME_SCROLL    = (Data[0] <= 20) ? Data[0] : 0;
+    gEeprom.CH_NAME_SCROLL_PX = (Data[1] >= 1 && Data[1] <= 8) ? Data[1] : 1;
+
     // 0ED0..0ED7
     PY25Q16_ReadBuffer(0x00A0A8 + 0x40, Data, 8);
     gEeprom.DTMF_SIDE_TONE               = (Data[0] <   2) ? Data[0] : true;
@@ -758,7 +764,7 @@ bool SETTINGS_FetchChannelScanDisplayInfo(const uint16_t channel, ChannelScanDis
     return true;
 }
 
-void SETTINGS_FetchChannelName(char *s, const uint16_t channel)
+void SETTINGS_FetchChannelName(char *s, const uint16_t channel, uint8_t max)
 {
     if (s == NULL)
         return;
@@ -771,11 +777,14 @@ void SETTINGS_FetchChannelName(char *s, const uint16_t channel)
     if (!RADIO_CheckValidChannel(channel, false, 0))
         return;
 
-    // 0x0F50
-    PY25Q16_ReadBuffer(FL_ADDR_channel_names + (channel * 16), s, 10);
+    if (max > 16)          // the name slot is 16 bytes
+        max = 16;
+
+    // read up to `max` chars; caller's buffer must hold max + 1 (for the NUL)
+    PY25Q16_ReadBuffer(FL_ADDR_channel_names + (channel * 16), s, max);
 
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < max; i++)
         if (s[i] < 32 || s[i] > 127)
             break;                // invalid char
 
@@ -1059,6 +1068,8 @@ void SETTINGS_SaveSettings(void)
     State[2] = gEeprom.REPEATER_TAIL_TONE_ELIMINATION;
     State[3] = gEeprom.TX_VFO;
     State[4] = gEeprom.BATTERY_TYPE;
+    State[5] = gEeprom.CH_NAME_SCROLL;      // 0xA0C5: marquee rate, steps/s
+    State[6] = gEeprom.CH_NAME_SCROLL_PX;   // 0xA0C6: marquee px/step
 
     // 0x0ED0
     State = SecBuf + 0x40;

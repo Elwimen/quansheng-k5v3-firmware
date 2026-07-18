@@ -126,7 +126,7 @@ static void BEAM_SendPacket(void)
     payload->compander = vfo->Compander;
 
     if (IS_MR_CHANNEL(vfo->CHANNEL_SAVE)) {
-        SETTINGS_FetchChannelName(payload->name, vfo->CHANNEL_SAVE);
+        SETTINGS_FetchChannelName(payload->name, vfo->CHANNEL_SAVE, 15);
     } else {
         memcpy(payload->name, vfo->Name, sizeof(vfo->Name));
     }

@@ -100,6 +100,59 @@ void UI_PrintString(const char *pString, uint8_t Start, uint8_t End, uint8_t Lin
     }
 }
 
+// Draw a horizontally-scrolling (marquee) name windowed to win_px pixels,
+// starting at framebuffer column x0 on page `Line`. `big` selects the big
+// 2-page font (as UI_PrintString), otherwise the small 1-page font (`bold`
+// picks the bold variant). scroll_px is the current pixel offset; the caller
+// advances it over time and keeps it below the string period. Every column in
+// [x0, x0+win_px) is written (blanks included), so the window is self-clearing.
+void UI_PrintStringScroll(const char *pString, uint8_t x0, uint8_t Line,
+                          uint8_t win_px, uint16_t scroll_px,
+                          bool big, bool bold)
+{
+    const uint8_t  glyph  = big ? 7 : 6;      // glyph width in columns
+    const uint8_t  cell   = glyph + 1;        // + 1 px inter-char gap
+    const uint8_t  gap    = 2 * cell;         // blank run before the name repeats
+    const size_t   len    = strlen(pString);
+    const uint16_t name_w = (uint16_t)(len * cell);
+    const uint16_t period = name_w + gap;
+
+    if (len == 0)
+        return;
+
+#ifdef ENABLE_SMALL_BOLD
+    const uint8_t *sfont = bold ? (const uint8_t *)gFontSmallBold
+                                : (const uint8_t *)gFontSmall;
+#else
+    const uint8_t *sfont = (const uint8_t *)gFontSmall;
+    (void)bold;
+#endif
+
+    for (uint8_t ox = 0; ox < win_px; ox++) {
+        uint16_t src = (uint16_t)((scroll_px + ox) % period);
+        uint8_t  b0  = 0, b1 = 0;
+
+        if (src < name_w) {
+            const uint8_t ci  = src / cell;
+            const uint8_t col = src % cell;
+            const char    c   = pString[ci];
+            if (col < glyph && c > ' ' && c < 127) {
+                const uint8_t idx = (uint8_t)(c - ' ' - 1);
+                if (big) {
+                    b0 = gFontBig[idx][col];
+                    b1 = gFontBig[idx][7 + col];
+                } else {
+                    b0 = sfont[idx * glyph + col];
+                }
+            }
+        }
+
+        gFrameBuffer[Line][x0 + ox] = b0;
+        if (big)
+            gFrameBuffer[Line + 1][x0 + ox] = b1;
+    }
+}
+
 void UI_PrintStringSmall(const char *pString, uint8_t Start, uint8_t End, uint8_t Line, uint8_t char_width, const uint8_t *font)
 {
     const size_t Length = strlen(pString);

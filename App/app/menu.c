@@ -152,6 +152,16 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
             *pMax = ARRAY_SIZE(gSubMenu_MDF) - 1;
             break;
 
+        case MENU_CH_NAME_SCROLL:
+            *pMin = 0;    // 0 = off
+            *pMax = 20;   // steps/s
+            break;
+
+        case MENU_CH_NAME_STEP:
+            *pMin = 1;    // pixels advanced per step
+            *pMax = 8;
+            break;
+
         case MENU_TXP:
             //*pMin = 0;
             *pMax = ARRAY_SIZE(gSubMenu_TXP) - 1;
@@ -765,6 +775,14 @@ void MENU_AcceptSetting(void)
             gEeprom.CHANNEL_DISPLAY_MODE = gSubMenuSelection;
             break;
 
+        case MENU_CH_NAME_SCROLL:
+            gEeprom.CH_NAME_SCROLL = gSubMenuSelection;
+            break;
+
+        case MENU_CH_NAME_STEP:
+            gEeprom.CH_NAME_SCROLL_PX = gSubMenuSelection;
+            break;
+
         case MENU_AUTOLK:
             gEeprom.AUTO_KEYPAD_LOCK = gSubMenuSelection;
             gKeyLockCountdown        = gEeprom.AUTO_KEYPAD_LOCK * 30; // 15 seconds step
@@ -1324,6 +1342,14 @@ void MENU_ShowCurrentSetting(void)
 
         case MENU_MDF:
             gSubMenuSelection = gEeprom.CHANNEL_DISPLAY_MODE;
+            break;
+
+        case MENU_CH_NAME_SCROLL:
+            gSubMenuSelection = gEeprom.CH_NAME_SCROLL;
+            break;
+
+        case MENU_CH_NAME_STEP:
+            gSubMenuSelection = gEeprom.CH_NAME_SCROLL_PX;
             break;
 
         case MENU_AUTOLK:
@@ -2051,7 +2077,7 @@ static void MENU_Key_MENU(const bool bKeyPressed, const bool bKeyHeld)
             if (!RADIO_CheckValidChannel(gSubMenuSelection, false, 0))
                 return;
 
-            SETTINGS_FetchChannelName(edit, gSubMenuSelection);
+            SETTINGS_FetchChannelName(edit, gSubMenuSelection, 10);
 
             // pad the channel name out with ' '
             size_t len = strlen(edit);

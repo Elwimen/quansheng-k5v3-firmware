@@ -1809,6 +1809,29 @@ void APP_TimeSlice10ms(void)
     CW_TimeSlice10ms();
 #endif
 
+    // channel-name marquee clock: advance the offset 1px at the configured
+    // rate while a long name is actually scrolling on the main screen.
+    {
+        static uint16_t chNameScrollTick_10ms = 0;
+        if (gScreenToDisplay == DISPLAY_MAIN && gChNameScrolling && gEeprom.CH_NAME_SCROLL > 0) {
+            if (chNameScrollTick_10ms > 0)
+                chNameScrollTick_10ms--;
+            if (chNameScrollTick_10ms == 0) {
+                uint8_t px = gEeprom.CH_NAME_SCROLL_PX;   // pixels advanced per step
+                if (px == 0)
+                    px = 1;
+                gChNameScrollOfs += px;                   // render wraps this via modulo
+                chNameScrollTick_10ms = 100 / gEeprom.CH_NAME_SCROLL;   // 100 ticks/s -> steps/s
+                if (chNameScrollTick_10ms == 0)
+                    chNameScrollTick_10ms = 1;
+                gUpdateDisplay = true;
+            }
+        } else {
+            gChNameScrollOfs      = 0;
+            chNameScrollTick_10ms = 0;
+        }
+    }
+
 #ifdef ENABLE_AIRCOPY
     if (gScreenToDisplay == DISPLAY_AIRCOPY && gAircopyState == AIRCOPY_TRANSFER && gAirCopyIsSendMode == 1) {
         if (!AIRCOPY_SendMessage()) {
