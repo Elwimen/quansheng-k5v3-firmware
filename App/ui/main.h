@@ -47,6 +47,8 @@ enum Vfo_txtr_mode{
 typedef enum center_line_t center_line_t;
 
 extern center_line_t center_line;
+extern uint16_t      gChNameScrollOfs;   // channel-name marquee pixel offset
+extern bool          gChNameScrolling;   // a long channel name is currently scrolling
 
 #ifdef ENABLE_AUDIO_BAR
 void UI_DisplayAudioBar(void);

@@ -31,7 +31,7 @@ void UI_DisplayCwChat(void)
         uint16_t ch = gEeprom.ScreenChannel[gEeprom.RX_VFO];
         if (IS_MR_CHANNEL(ch)) {
             char name[16];
-            SETTINGS_FetchChannelName(name, ch);
+            SETTINGS_FetchChannelName(name, ch, 15);
             if (name[0]) {
                 name[8] = '\0';                              /* fits beside the S-meter/speed */
                 strcpy(loc, name);

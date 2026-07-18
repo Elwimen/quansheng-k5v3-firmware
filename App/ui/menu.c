@@ -96,6 +96,8 @@ const t_menu_item MenuList[] =
     {"Mic",         MENU_MIC           },
     {"MicBar",      MENU_MIC_BAR       },
     {"ChDisp",      MENU_MDF           }, // was "MDF"
+    {"ChNScr",      MENU_CH_NAME_SCROLL}, // channel-name ticker rate (steps/s)
+    {"ChNPx",       MENU_CH_NAME_STEP  }, // channel-name ticker pixels-per-step
     {"POnMsg",      MENU_PONMSG        },
     {"BLTime",      MENU_ABR           }, // was "ABR"
     {"BLMin",       MENU_ABR_MIN       },
@@ -1211,7 +1213,7 @@ void UI_DisplayMenu(void)
                     UI_PrintString(String, menu_item_x1, menu_item_x2, 5, 8);
                 }
 
-                SETTINGS_FetchChannelName(String, gSubMenuSelection);
+                SETTINGS_FetchChannelName(String, gSubMenuSelection, 10);
                 UI_PrintString(String[0] ? String : "--", menu_item_x1, menu_item_x2, 2, 8);
                 already_printed = true;
                 break;
@@ -1234,7 +1236,7 @@ void UI_DisplayMenu(void)
                     edit_index = -1;
                 if (edit_index < 0)
                 {   // show the channel name
-                    SETTINGS_FetchChannelName(String, gSubMenuSelection);
+                    SETTINGS_FetchChannelName(String, gSubMenuSelection, 10);
                     char *pPrintStr = String[0] ? String : "--";
                     UI_PrintString(pPrintStr, menu_item_x1, menu_item_x2, 2, 8);
                 }
@@ -1365,6 +1367,17 @@ void UI_DisplayMenu(void)
 
         case MENU_MDF:
             strcpy(String, gSubMenu_MDF[gSubMenuSelection]);
+            break;
+
+        case MENU_CH_NAME_SCROLL:
+            if (gSubMenuSelection == 0)
+                strcpy(String, "Off");
+            else
+                sprintf(String, "%u/s", gSubMenuSelection);   // steps per second
+            break;
+
+        case MENU_CH_NAME_STEP:
+            sprintf(String, "%upx", gSubMenuSelection);        // pixels per step
             break;
 
         case MENU_RP_STE:

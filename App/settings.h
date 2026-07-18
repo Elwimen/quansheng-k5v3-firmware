@@ -218,6 +218,8 @@ typedef struct {
 #endif
     bool                  BEEP_CONTROL;
     uint8_t               CHANNEL_DISPLAY_MODE;
+    uint8_t               CH_NAME_SCROLL;      // main-screen name ticker rate, steps/s; 0 = off
+    uint8_t               CH_NAME_SCROLL_PX;   // pixels advanced per step (1..8)
     bool                  TAIL_TONE_ELIMINATION;
     bool                  VFO_OPEN;
     uint8_t               DUAL_WATCH;
@@ -357,7 +359,7 @@ void     SETTINGS_LoadCalibration(void);
 uint32_t SETTINGS_FetchChannelFrequency(const uint16_t channel);
 bool     SETTINGS_FetchChannelScanInfo(const uint16_t channel, uint32_t *frequency, ModulationMode_t *modulation);
 bool     SETTINGS_FetchChannelScanDisplayInfo(const uint16_t channel, ChannelScanDisplayInfo_t *info);
-void     SETTINGS_FetchChannelName(char *s, const uint16_t channel);
+void     SETTINGS_FetchChannelName(char *s, const uint16_t channel, uint8_t max);
 void     SETTINGS_FactoryReset(bool bIsAll);
 #ifdef ENABLE_FMRADIO
     void SETTINGS_SaveFM(void);

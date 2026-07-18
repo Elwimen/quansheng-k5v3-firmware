@@ -1625,7 +1625,7 @@ static void ShowChannelName(uint32_t f)
                 {
                     if (SETTINGS_FetchChannelFrequency(i) == channelF)
                     {
-                        SETTINGS_FetchChannelName(channelName, i);
+                        SETTINGS_FetchChannelName(channelName, i, 11);
                         break;
                     }
                 }
