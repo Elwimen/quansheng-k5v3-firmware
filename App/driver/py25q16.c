@@ -331,6 +331,19 @@ void PY25Q16_WriteBuffer(uint32_t Address, const void *pBuffer, uint32_t Size, b
     WaitWIP();
 }
 
+uint32_t PY25Q16_ReadJedecID(void)
+{
+    // 0x9F: manufacturer ID, memory type, capacity (log2 of byte size)
+    CS_Assert();
+    SPI_WriteByte(0x9F);
+    uint8_t manuf = SPI_WriteByte(0xff);
+    uint8_t type  = SPI_WriteByte(0xff);
+    uint8_t cap   = SPI_WriteByte(0xff);
+    CS_Release();
+
+    return ((uint32_t)manuf << 16) | ((uint32_t)type << 8) | cap;
+}
+
 void PY25Q16_SectorErase(uint32_t Address)
 {
     Address -= (Address % SECTOR_SIZE);

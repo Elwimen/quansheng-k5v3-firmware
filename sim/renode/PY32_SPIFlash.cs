@@ -162,6 +162,7 @@ namespace Antmicro.Renode.Peripherals.SPI
                 case 0x02: phase = Phase.ProgAddr; addrGot = 0; addr = 0; break;
                 case 0x20: phase = Phase.EraseAddr; addrGot = 0; addr = 0; break;
                 case 0x05: case 0x35: case 0x15: phase = Phase.Status; break;
+                case 0x9F: phase = Phase.JedecId; idIndex = 0; break; // read JEDEC ID
                 case 0x06: phase = Phase.Done; break; // write-enable: no state to track
                 default: phase = Phase.Done; break;
                 }
@@ -213,6 +214,14 @@ namespace Antmicro.Renode.Peripherals.SPI
                 pendingRx = 0x00; // WIP=0, WEL=0 -> never busy
                 break;
 
+            case Phase.JedecId:
+                pendingRx = JedecBytes[idIndex];
+                if(idIndex < JedecBytes.Length - 1)
+                {
+                    idIndex++;
+                }
+                break;
+
             case Phase.Done:
             case Phase.Idle:
                 pendingRx = 0;
@@ -261,6 +270,11 @@ namespace Antmicro.Renode.Peripherals.SPI
         private int addrGot;
         private uint pos;
         private bool justEnteredRead;
+        private int idIndex;
+        // JEDEC ID is display-only (SysInf), never used for flash operation.
+        // Bytes 1-2 are a "this is the simulator" marker: ASCII 'S','y' (0x53
+        // 0x79). Byte 3 is a real capacity code 0x15 -> 1<<21 = 2 MiB.
+        private static readonly byte[] JedecBytes = { 0x53, 0x79, 0x15 };
 
         private string imagePath;
         private FileStream image;
@@ -296,6 +310,7 @@ namespace Antmicro.Renode.Peripherals.SPI
             ProgData,
             EraseAddr,
             Status,
+            JedecId,
             Done,
         }
     }
