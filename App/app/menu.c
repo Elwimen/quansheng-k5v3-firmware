@@ -495,7 +495,7 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
                 vol_max += 2;
             #endif
             #ifdef ENABLE_FEAT_F4HWN_MEM
-                vol_max += 1;
+                vol_max += 3;   // Flash/SRAM usage, MCU, SPI flash
             #endif
             #ifdef ENABLE_FEAT_F4HWN_QRCODE
                 vol_max += 2;

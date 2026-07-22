@@ -24,5 +24,6 @@ void PY25Q16_Init();
 void PY25Q16_ReadBuffer(uint32_t Address, void *pBuffer, uint32_t Size);
 void PY25Q16_WriteBuffer(uint32_t Address, const void *pBuffer, uint32_t Size, bool Append);
 void PY25Q16_SectorErase(uint32_t Address);
+uint32_t PY25Q16_ReadJedecID(void);   // returns (manuf<<16)|(type<<8)|capacity_log2
 
 #endif

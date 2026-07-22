@@ -35,6 +35,7 @@
 #include "../helper/battery.h"
 #include "../misc.h"
 #include "../settings.h"
+#include "../driver/py25q16.h"
 
 #ifdef ENABLE_FEAT_F4HWN
     #include "../version.h"
@@ -1538,6 +1539,45 @@ void UI_DisplayMenu(void)
                         (unsigned)(ram_pct / 100), (unsigned)((ram_pct / 10) % 10));
                 UI_PrintStringSmallNormal(val, menu_item_x1 - 1, menu_item_x2, 5);
 
+                already_printed = true;
+                break;
+            }
+
+            if (page == p++) {
+                // MCU: part, physical flash / RAM (PY32F071xB, Cortex-M0+).
+                char val[16];
+                strcpy(top_right_badge, "MCU");
+                UI_PrintStringSmallNormal("PY32F071", menu_item_x1 - 1, menu_item_x2, 3);
+                sprintf(val, "F%uK R%uK", 128u, 16u);
+                UI_PrintStringSmallNormal(val, menu_item_x1 - 1, menu_item_x2, 5);
+                already_printed = true;
+                break;
+            }
+
+            if (page == p++) {
+                // SPI flash: JEDEC ID (manuf/type/capacity) and derived size.
+                static uint32_t spi_id = 0;
+                char val[16];
+                if (spi_id == 0)
+                    spi_id = PY25Q16_ReadJedecID();
+
+                const uint8_t cap = (uint8_t)(spi_id & 0xFFu);
+                strcpy(top_right_badge, "SPIFLASH");
+                sprintf(val, "ID %02X%02X%02X",
+                        (unsigned)((spi_id >> 16) & 0xFFu),
+                        (unsigned)((spi_id >> 8) & 0xFFu),
+                        (unsigned)cap);
+                UI_PrintStringSmallNormal(val, menu_item_x1 - 1, menu_item_x2, 3);
+
+                // Standard JEDEC capacity byte = log2(size in bytes).
+                const uint32_t bytes = (cap >= 0x10u && cap <= 0x1Fu) ? (1UL << cap) : 0UL;
+                if (bytes >= (1UL << 20))
+                    sprintf(val, "%u MiB", (unsigned)(bytes >> 20));
+                else if (bytes)
+                    sprintf(val, "%u KiB", (unsigned)(bytes >> 10));
+                else
+                    strcpy(val, "?");
+                UI_PrintStringSmallNormal(val, menu_item_x1 - 1, menu_item_x2, 5);
                 already_printed = true;
                 break;
             }
