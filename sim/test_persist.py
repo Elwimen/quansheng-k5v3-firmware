@@ -33,22 +33,25 @@ FLASH_IMAGE = os.path.join(SANDBOX, "spi_PY25Q16.bin")
 # menu entry -> (gEeprom field, width, presses to change it, expected value afterwards)
 # The defaults come from settings.c, which is also what a factory-fresh image yields.
 CASES = {
+    # CWSpd is a preset menu (name+wpm), not a raw WPM spinner. A factory-fresh
+    # radio is 15 wpm / 700 Hz, which matches the STD preset; one UP steps to the
+    # next preset, QSO = 20 wpm. (See cw_presets[] in app/cw.c.)
     "cw_wpm": {
         "menu": "CWSpd",
         "field": ("CW_WPM", 1),
         "flash": 0x00A170,          # settings.c writes the CW block here
-        "keys": ["UP"],             # 15 -> 16
-        "expect": 16,
+        "keys": ["UP"],             # STD (15) -> QSO (20)
+        "expect": 20,
     },
     # CWRHst is the only CW setting kept in CW_FLAGS (CW_FLAG_RECALL_HISTORY, bit 0).
-    # Note the flags byte has no validation on load, so an erased radio starts at 0xFF
-    # with every flag bit set -- DOWN clears the bit, UP would have nothing to do.
+    # A blank flash byte (0xFF) is normalised to 0 on load (settings.c), so a
+    # factory-fresh radio starts with every flag clear; toggling CWRHst sets bit 0.
     "cw_flags": {
         "menu": "CWRHst",
         "field": ("CW_FLAGS", 1),
         "flash": 0x00A173,
-        "keys": ["DOWN"],
-        "expect": 0xFE,
+        "keys": ["DOWN"],           # 0 -> wraps to the ON option -> bit 0 set
+        "expect": 0x01,
     },
     "squelch": {
         "menu": "Sql",
