@@ -421,6 +421,21 @@ struct FL_BootLogo {
     u8 framebuffer[896];
 };
 
+struct FL_RxTxLogEntry {
+    u32 frequency;
+    u32 trafficSeq;
+    u16 durationSeconds;
+    u16 channel;
+    u8 flags;
+    u8 sMeter;
+    u8 battVolt;
+    u8 pad;
+    u32 sequence;
+    u8 reserved[10];
+    u8 crc;
+    u8 commit;
+};
+
 // ------------------------------ placement
 FL_Channel channels[1024] @ 0x000000 [[name("channels")]];
 FL_ChannelName channel_names[1024] @ 0x004000 [[name("channel_names")]];
@@ -444,3 +459,4 @@ FL_Version version @ 0x00a160 [[name("version")]];
 FL_CwSettings cw @ 0x00a170 [[name("cw")]];
 FL_Calibration calibration @ 0x00b000 [[name("calibration")]];
 FL_BootLogo boot_logo @ 0x00c000 [[name("boot_logo")]];
+FL_RxTxLogEntry rxtx_log[1024] @ 0x1e0000 [[name("rxtx_log")]];
