@@ -286,6 +286,27 @@ typedef struct __attribute__((packed)) {
     uint8_t framebuffer[896];
 } FL_BootLogo;
 
+/* ------------------------------------------------------ 0x1E0000 RX/TX log
+ * Upstream's RF traffic log (App/app/rxtx_log.c, ENABLE_FEAT_F4HWN_RXTX_LOG):
+ * 8 x 4 KiB sectors of 32-byte entries, so 1024 slots, written as a ring.
+ * `commit` is RXTX_LOG_ENTRY_COMMIT (0xA5) once the entry is complete; an
+ * erased slot is all-0xFF. Mirrors RXTX_LogFlashEntry_t byte-for-byte --
+ * keep the two in step. Far beyond CHIRP's MEM_SIZE; ImHex only. */
+typedef struct __attribute__((packed)) {
+    uint32_t frequency;            /* 0x00 : 10 Hz units */
+    uint32_t trafficSeq;           /* 0x04 */
+    uint16_t durationSeconds;      /* 0x08 */
+    uint16_t channel;              /* 0x0A : 0xFFFF = RXTX_LOG_CHANNEL_NONE */
+    uint8_t  flags;                /* 0x0C : bit0 TX, bit2 monitor, bit3 session */
+    uint8_t  sMeter;               /* 0x0D : 0xFF = unknown */
+    uint8_t  battVolt;             /* 0x0E : centivolts above 6.00 V, 0xFF unknown */
+    uint8_t  pad;                  /* 0x0F : 0xFF, keeps `sequence` word-aligned */
+    uint32_t sequence;             /* 0x10 */
+    uint8_t  reserved[10];         /* 0x14 */
+    uint8_t  crc;                  /* 0x1E */
+    uint8_t  commit;               /* 0x1F : 0xA5 when the entry is committed */
+} FL_RxTxLogEntry;
+
 /* ------------------------------------------------------ region placement
  * The single machine-readable table of what lives where, consumed by the
  * firmware (offsets) and by the generator (regex on the preprocessed macro).
@@ -313,7 +334,8 @@ typedef struct __attribute__((packed)) {
     X(version,         FL_Version,             1, 0x00A160, version,        1) \
     X(cw,              FL_CwSettings,          1, 0x00A170, cw,             1) \
     X(calibration,     FL_Calibration,         1, 0x00B000, cal,            1) \
-    X(boot_logo,       FL_BootLogo,            1, 0x00C000, boot_logo,      0)
+    X(boot_logo,       FL_BootLogo,            1, 0x00C000, boot_logo,      0) \
+    X(rxtx_log,        FL_RxTxLogEntry,     1024, 0x1E0000, rxtx_log,       0)
 
 /* Firmware convenience: FL_ADDR_channels, FL_ADDR_calibration, ... */
 #define _FL_ADDR(name, type, count, addr, cname, incp) \

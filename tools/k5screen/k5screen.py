@@ -19,13 +19,16 @@ decoder drives both — only the port differs. This unifies the old pygame-only
     ./k5screen.py --png screen.png    # save one settled frame as PNG (needs Pillow)
     ./k5screen.py --keys "MENU 1 EXIT"  # inject keys, then view (append ! for long press)
 
-Protocol (from App/screenshot.c, host side in tools/k5viewer):
+Protocol (from App/k5viewer.c):
     keepalive host->radio : 55 AA 00 00   (must be sent to keep the stream alive)
     key inject host->radio: AA 55 03 <k>  short,  AA 55 04 <k>  long
+    serial PTT host->radio: AA 55 06 <state>   (0x05 is upstream's feature packet)
     frame radio->host     : [F0|flags] AA 55 <type> <len_be16> <payload>
         type 0x01 = full 1024-byte frame; 0x02 = diff, len%9==0, each record
         = <block 0..127><8 bytes>. The framebuffer is ROW-MAJOR bit-packed
         (bit index = y*128 + x), not the ST7565 page-column order.
+        Types 0x05/0x06 radio->host carry upstream's RF log; this viewer
+        ignores them (see K5VIEWER_TYPE_* in App/k5viewer.c).
 """
 
 import argparse
@@ -44,6 +47,10 @@ SIM_PTY = os.environ.get("UVK5_SIM_PTY", "/tmp/ttyUV0")
 HEADER = b"\xAA\x55"
 TYPE_FULL = 0x01
 TYPE_DIFF = 0x02
+# Host->radio packet type for serial PTT. 0x05 is taken upstream by the
+# K5Viewer feature-negotiation packet, so PTT lives at 0x06 (see
+# SERIAL_PTT_TYPE in App/driver/keyboard.c).
+PTT_TYPE = 0x06
 MAX_DIFF = 128 * 9          # firmware sends at most 128 chunks, 9 bytes each
 KEEPALIVE = b"\x55\xAA\x00\x00"
 # The firmware's keepAlive counter (max 15) decrements on every SCREENSHOT_Update
@@ -111,7 +118,7 @@ class Stream:
         """Hold (down=True) or release serial PTT. The firmware auto-releases if
         keepalives stop (dead-man watchdog), so a crash can't leave it keyed."""
         try:
-            self.ser.write(bytes([0xAA, 0x55, 0x05, 1 if down else 0]))
+            self.ser.write(bytes([0xAA, 0x55, PTT_TYPE, 1 if down else 0]))
             self.ser.flush()
         except serial.SerialException:
             pass

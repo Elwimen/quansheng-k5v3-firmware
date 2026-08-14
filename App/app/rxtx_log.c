@@ -15,6 +15,7 @@
 #include "audio.h"
 #include "driver/bk4819.h"
 #include "driver/py25q16.h"
+#include "driver/spi_flash_layout.h"
 #include "driver/st7565.h"
 #include "external/printf/printf.h"
 #include "helper/battery.h"
@@ -47,6 +48,8 @@
 // battVolt stores centivolts above 6.00 V, saturating at 8.54 V (254).
 #define RXTX_LOG_BATT_UNKNOWN        0xFFu
 #define RXTX_LOG_BATT_OFFSET         600u
+// Longest channel name / frequency string a log row title can hold.
+#define RXTX_LOG_TITLE_LEN           15u
 #define RXTX_LOG_DETAIL_DURATION     0u
 #define RXTX_LOG_DETAIL_SMETER       1u
 #define RXTX_LOG_DETAIL_BATT         2u
@@ -75,6 +78,11 @@ typedef struct __attribute__((packed)) {
 static_assert(sizeof(RXTX_LogFlashEntry_t) == 32);
 static_assert(offsetof(RXTX_LogFlashEntry_t, sequence) % 4 == 0);
 static_assert(RXTX_LOG_VIEW_ANCHOR_COUNT <= 32);
+
+// spi_flash_layout.h documents this region for the ImHex/CHIRP generators.
+// Tie the two together so neither can drift silently.
+static_assert(FL_ADDR_rxtx_log == RXTX_LOG_FLASH_BASE);
+static_assert(sizeof(FL_RxTxLogEntry) == sizeof(RXTX_LogFlashEntry_t));
 
 #define RXTX_LOG_ENTRY_COPY_SIZE offsetof(RXTX_LogFlashEntry_t, pad)
 
@@ -797,7 +805,7 @@ static void RXTX_LOG_SetK5ViewerChannelName(RXTX_LogK5ViewerRow_t *row, uint16_t
         return;
 
     char name[RXTX_LOG_K5VIEWER_NAME_LENGTH + 1u];
-    SETTINGS_FetchChannelName(name, channel);
+    SETTINGS_FetchChannelName(name, channel, RXTX_LOG_K5VIEWER_NAME_LENGTH);
     for (uint8_t i = 0; i < RXTX_LOG_K5VIEWER_NAME_LENGTH && name[i] != 0; i++)
         row->channelName[i] = name[i];
 }
@@ -1242,12 +1250,13 @@ static void RXTX_LOG_FormatFrequency(uint32_t frequency, char *buffer)
     sprintf(buffer, "%u.%05u", frequency / 100000u, frequency % 100000u);
 }
 
+// `buffer` must hold RXTX_LOG_TITLE_LEN + 1 bytes (see the `title` buffers).
 static void RXTX_LOG_FormatTitle(const RXTX_LogEntry_t *entry, char *buffer)
 {
     buffer[0] = 0;
 
     if (entry->channel != RXTX_LOG_CHANNEL_NONE)
-        SETTINGS_FetchChannelName(buffer, entry->channel);
+        SETTINGS_FetchChannelName(buffer, entry->channel, RXTX_LOG_TITLE_LEN);
 
     if (buffer[0] == 0)
         RXTX_LOG_FormatFrequency(entry->frequency, buffer);
@@ -1293,7 +1302,7 @@ static void RXTX_LOG_ShowClearConfirm(void)
 void UI_DisplayRxTxLog(void)
 {
     char detail[8];
-    char title[16];
+    char title[RXTX_LOG_TITLE_LEN + 1u];
     RXTX_LogEntry_t entry;
 
     UI_DisplayClear();
