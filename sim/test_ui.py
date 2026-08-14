@@ -52,9 +52,17 @@ def start_pristine_sim():
 # name -> keys pressed from a freshly booted radio.
 CASES = {
     "main":            [],
+    # Upstream v5.9.0 made the menu two-level (ENABLE_FEAT_F4HWN_MENU_CAT): MENU
+    # opens the category list, a second MENU enters the selected category. So
+    # "menu" is now the category screen, and "menu_step" reaches Step through
+    # Channels instead of off a flat 80-item list.
     "menu":            ["MENU"],
     "menu_scrolled":   ["MENU", "DOWN", "DOWN"],
     "menu_step":       ["MENU", "MENU"],
+    # Our CW items live in their own category (CAT_CW in ui/menu.c), 9 below
+    # Channels. This case fails loudly if upstream reorders the categories out
+    # from under us.
+    "menu_cw":         ["MENU"] + ["DOWN"] * 9 + ["MENU"],
     "back_to_main":    ["MENU", "EXIT"],
     # No frequency-entry screen here: its digit cursor blinks (654 px toggling), so it has
     # no settled state to compare against. It only ever passed because a fixed sleep landed

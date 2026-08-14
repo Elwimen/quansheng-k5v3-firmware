@@ -135,6 +135,22 @@ def field_offset(struct, field):
     return int(match.group(1))
 
 
+def enum_value(name):
+    """Value of an enumerator, straight out of the DWARF -- no hardcoded numbers.
+
+    Enum members shift whenever anyone inserts one above them (upstream v5.9.0
+    added ACTION_OPT_RXTX_LOG and ACTION_OPT_FOXHUNT ahead of our CW entries) and
+    they move again with the build's feature flags. Ask the ELF instead.
+    """
+    out = subprocess.run(
+        [_gdb(), "-q", ELF, "-batch", "-ex", f"print (int){name}"],
+        capture_output=True, text=True).stdout
+    match = re.search(r"=\s*(-?\d+)", out)
+    if not match:
+        sys.exit(f"could not find enumerator {name} in the debug info: {out.strip()}")
+    return int(match.group(1))
+
+
 def read_setting(mon, field, size=1):
     """Read a gEeprom field out of the running radio's RAM."""
     raw = mon.read_bytes(symbol("gEeprom") + field_offset("EEPROM_Config_t", field), size)
@@ -197,14 +213,56 @@ def menu_item(mon):
     knows exactly where it is, so ask it. t_menu_item is { char name[7]; uint8_t id; }.
     """
     cursor = mon.read_bytes(symbol("gMenuCursor"), 1)[0]
+    # Upstream v5.9.0: the cursor indexes the *current view*, which gMenuIndices
+    # maps back to MenuList (identity in the "All" category, a subset elsewhere).
+    indices = symbols().get("gMenuIndices")
+    if indices is not None:
+        cursor = mon.read_bytes(indices + cursor, 1)[0]
     entry = mon.read_bytes(symbol("MenuList") + cursor * 8, 8)
     return entry[:7].split(b"\x00")[0].decode(errors="replace")
+
+
+def category_name(mon):
+    """The category the cursor is on at the category level, read from the firmware.
+
+    Resolved through gCatOrder -> CategoryNames rather than hardcoding a CAT_*
+    number, because which categories exist depends on the build (CAT_CW only
+    with ENABLE_FEAT_ELW_CW, CAT_SERVICE only once gF_LOCK is set).
+    """
+    # The live cursor at this level is gMenuCursor; gMenuCatCursor only catches
+    # up when MENU is pressed, so reading it here lags a keypress behind.
+    cursor = mon.read_bytes(symbol("gMenuCursor"), 1)[0]
+    cat = mon.read_bytes(symbol("gCatOrder") + cursor, 1)[0]
+    ptr = int.from_bytes(mon.read_bytes(symbol("CategoryNames") + cat * 4, 4), "little")
+    return mon.read_bytes(ptr, 12).split(b"\x00")[0].decode(errors="replace")
+
+
+def _enter_all_category(mon, steps=16):
+    """At the category level, open "All": the flat MenuList in its original order.
+
+    Upstream v5.9.0 put a category screen in front of the menu, so one MENU press
+    no longer lands on the item list. Callers below walk MenuList by name, so
+    route through "All", which is defined as exactly that flat list.
+    """
+    for _ in range(steps):
+        if category_name(mon) == "All":
+            press(["MENU"], delay=0.4)
+            time.sleep(0.5)
+            return
+        press(["UP"], delay=0.35)   # "All" is last, so UP from the top wraps onto it
+        time.sleep(0.3)
+    sys.exit(f"could not reach the 'All' category (stuck on '{category_name(mon)}')")
 
 
 def menu_goto(mon, target, steps=90):
     """Open the menu and walk to a named entry (UP wraps, so the CW block is near)."""
     press(["MENU"], delay=0.4)
     time.sleep(0.5)
+    # Two-level menu (ENABLE_FEAT_F4HWN_MENU_CAT): MENU opens the categories
+    # first. On a flat-menu build gMenuLevel does not exist and this is a no-op.
+    level = symbols().get("gMenuLevel")
+    if level is not None and mon.read_bytes(level, 1)[0] == 0:   # MENU_LEVEL_CAT
+        _enter_all_category(mon)
     for _ in range(steps):   # the menu has ~77 entries, so allow a full lap
         if menu_item(mon) == target:
             return

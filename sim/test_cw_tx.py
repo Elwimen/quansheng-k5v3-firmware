@@ -29,8 +29,8 @@ SANDBOX = os.path.join(os.environ.get("TMPDIR", "/tmp"), "uvk5-sim", "cwtx")
 FLASH_IMAGE = os.path.join(SANDBOX, "spi_PY25Q16.bin")
 KEY_LOG = os.path.join(SANDBOX, "keying.csv")
 
-ACTION_CW_CHAT = 24          # ACTION_OPT_CW_CHAT
-DISPLAY_CW_CHAT = 5          # gScreenToDisplay when the CW chat screen is up
+ACTION_CW_CHAT = uvctl.enum_value("ACTION_OPT_CW_CHAT")
+DISPLAY_CW_CHAT = uvctl.enum_value("DISPLAY_CW_CHAT")  # gScreenToDisplay on the CW chat screen
 # Tight on purpose. Elements are whole 10ms ticks and the measured jitter is a few ms
 # below nominal, so anything approaching a full tick of error is a real bug -- a tolerance
 # of a whole tick would have happily accepted the off-by-one that made every element 10ms

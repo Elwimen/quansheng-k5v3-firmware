@@ -37,8 +37,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SANDBOX = os.path.join(os.environ.get("TMPDIR", "/tmp"), "uvk5-sim", "cwrx")
 FLASH_IMAGE = os.path.join(SANDBOX, "spi_PY25Q16.bin")
 
-ACTION_CW_CHAT = 24
-DISPLAY_CW_CHAT = 5
+ACTION_CW_CHAT = uvctl.enum_value("ACTION_OPT_CW_CHAT")
+DISPLAY_CW_CHAT = uvctl.enum_value("DISPLAY_CW_CHAT")
 WPM = 20
 TEXT = "TEST"
 NOISE_SILENT = 12   # empty channel: harsh, bursts survive the debounce -> squelch must hold

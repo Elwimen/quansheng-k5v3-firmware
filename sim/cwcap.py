@@ -21,8 +21,8 @@ import uvctl
 HERE = os.path.dirname(os.path.abspath(__file__))
 SANDBOX = os.path.join(os.environ.get("TMPDIR", "/tmp"), "uvk5-sim", "cwcap")
 FLASH_IMAGE = os.path.join(SANDBOX, "spi_PY25Q16.bin")
-ACTION_CW_CHAT = 24
-DISPLAY_CW_CHAT = 5
+ACTION_CW_CHAT = uvctl.enum_value("ACTION_OPT_CW_CHAT")
+DISPLAY_CW_CHAT = uvctl.enum_value("DISPLAY_CW_CHAT")
 
 
 def boot(wpm):
