@@ -192,6 +192,9 @@ enum {
     CAT_AUDIO,
     CAT_RADIO,
     CAT_DTMF,
+#ifdef ENABLE_FEAT_ELW_CW
+    CAT_CW,
+#endif
     CAT_SERVICE,   // menu cache : n'apparait que si gF_LOCK
     CAT_ALL,       // liste plate complete, ordre et numeros d'origine
     CAT_COUNT

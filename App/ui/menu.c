@@ -600,6 +600,9 @@ const char *const CategoryNames[CAT_COUNT] = {
     [CAT_AUDIO]    = "Audio",
     [CAT_RADIO]    = "Radio",
     [CAT_DTMF]     = "DTMF",
+#ifdef ENABLE_FEAT_ELW_CW
+    [CAT_CW]       = "CW",
+#endif
     [CAT_SERVICE]  = "Service",
     [CAT_ALL]      = "All",
 };
@@ -653,6 +656,12 @@ static const uint8_t CatAudio[]   = {
 static const uint8_t CatRadio[]   = { MENU_SQL, MENU_STE, MENU_RP_STE, MENU_ROGER, MENU_VOX, MENU_TDR };
 static const uint8_t CatDtmf[]    = { MENU_UPCODE, MENU_DWCODE, MENU_D_ST, MENU_D_PRE, MENU_D_LIVE_DEC };
 static const uint8_t CatService[] = { MENU_F_LOCK, MENU_350EN, MENU_BATCAL, MENU_BATTYP, MENU_SET_NAV, MENU_RESET };
+#ifdef ENABLE_FEAT_ELW_CW
+static const uint8_t CatCw[]      = {
+    MENU_CW_SPEED, MENU_CW_TONE, MENU_CW_MODE, MENU_CW_MONITOR, MENU_CW_HOLD,
+    MENU_CW_RECALL_HIST, MENU_CW_CALLSIGN,
+};
+#endif
 
 typedef struct { const uint8_t *ids; uint8_t len; } cat_list_t;
 
@@ -666,6 +675,9 @@ static const cat_list_t CategoryLists[CAT_COUNT] = {
     [CAT_AUDIO]    = { CatAudio,    ARRAY_SIZE(CatAudio)    },
     [CAT_RADIO]    = { CatRadio,    ARRAY_SIZE(CatRadio)    },
     [CAT_DTMF]     = { CatDtmf,     ARRAY_SIZE(CatDtmf)     },
+#ifdef ENABLE_FEAT_ELW_CW
+    [CAT_CW]       = { CatCw,       ARRAY_SIZE(CatCw)       },
+#endif
     [CAT_SERVICE]  = { CatService,  ARRAY_SIZE(CatService)  },
     [CAT_ALL]      = { NULL, 0 },
 };
