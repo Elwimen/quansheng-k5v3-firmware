@@ -187,6 +187,9 @@ struct FL_SettingsA0C0 {
     u8 rp_ste;
     u8 TX_VFO;
     u8 Battery_type;
+    u8 ch_name_scroll;
+    u8 ch_name_scroll_step;
+    u8 __UNUSED17;
 };
 
 struct FL_LogoText {

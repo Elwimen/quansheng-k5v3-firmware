@@ -98,6 +98,9 @@ u8 roger_beep;
 u8 rp_ste;
 u8 TX_VFO;
 u8 Battery_type;
+u8 ch_name_scroll;
+u8 ch_name_scroll_step;
+u8 __UNUSED17;
 
 #seekto 0x00a0c8;
 char logo_line1[16];

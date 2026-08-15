@@ -147,12 +147,18 @@ typedef struct __attribute__((packed)) {          /* 0x00A0B8 */
     int8_t  dbm_corr[7];
 } FL_VoiceAndRssi;
 
-typedef struct __attribute__((packed)) {          /* 0x00A0C0 */
-    uint8_t alarm_mode;
-    uint8_t roger_beep;
-    uint8_t rp_ste;
-    uint8_t TX_VFO;
-    uint8_t Battery_type;
+typedef struct __attribute__((packed)) {          /* 0x00A0C0, total 8 */
+    uint8_t alarm_mode;            /* 0x00A0C0 */
+    uint8_t roger_beep;            /* 0x00A0C1 */
+    uint8_t rp_ste;                /* 0x00A0C2 */
+    uint8_t TX_VFO;                /* 0x00A0C3 */
+    uint8_t Battery_type;          /* 0x00A0C4 */
+    /* Main-screen channel-name marquee. settings.c writes these as State[5] and
+     * State[6] of the 0x0EA8 block; named to match the CHIRP driver, whose
+     * ch_name_scroll_step is the firmware's CH_NAME_SCROLL_PX. */
+    uint8_t ch_name_scroll;        /* 0x00A0C5 : rate, steps/s; 0 = off */
+    uint8_t ch_name_scroll_step;   /* 0x00A0C6 : pixels advanced per step (1..8) */
+    uint8_t __UNUSED17;            /* 0x00A0C7 : never written by settings.c */
 } FL_SettingsA0C0;
 
 typedef struct __attribute__((packed)) {          /* 0x00A0C8 */
