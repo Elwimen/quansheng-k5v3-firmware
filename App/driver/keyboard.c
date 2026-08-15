@@ -42,7 +42,10 @@ bool       gWasFKeyPressed  = false;
 #ifdef ENABLE_FEAT_F4HWN_RXTX_LOG_K5VIEWER
 #define SERIAL_FEATURE_TYPE     0x05
 #endif
-#define SERIAL_PTT_TYPE         0x06  // AA 55 06 <state>: hold (nonzero) / release (0)
+// AA 55 05 <state>: hold (nonzero) / release (0). This shares the number with
+// SERIAL_FEATURE_TYPE without ambiguity: that one is only reachable after the
+// 55 AA keepalive prefix (STATE_KA_2), this one only after AA 55 (STATE_KEY_2).
+#define SERIAL_PTT_TYPE         0x05
 
 // Dead-man watchdog: serial PTT auto-releases if the host stops refreshing it
 // (a keepalive or another PTT-hold packet) within this many 10ms ticks. This is

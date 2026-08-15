@@ -22,7 +22,7 @@ decoder drives both — only the port differs. This unifies the old pygame-only
 Protocol (from App/k5viewer.c):
     keepalive host->radio : 55 AA 00 00   (must be sent to keep the stream alive)
     key inject host->radio: AA 55 03 <k>  short,  AA 55 04 <k>  long
-    serial PTT host->radio: AA 55 06 <state>   (0x05 is upstream's feature packet)
+    serial PTT host->radio: AA 55 05 <state>   hold (nonzero) / release (0)
     frame radio->host     : [F0|flags] AA 55 <type> <len_be16> <payload>
         type 0x01 = full 1024-byte frame; 0x02 = diff, len%9==0, each record
         = <block 0..127><8 bytes>. The framebuffer is ROW-MAJOR bit-packed
@@ -47,10 +47,10 @@ SIM_PTY = os.environ.get("UVK5_SIM_PTY", "/tmp/ttyUV0")
 HEADER = b"\xAA\x55"
 TYPE_FULL = 0x01
 TYPE_DIFF = 0x02
-# Host->radio packet type for serial PTT. 0x05 is taken upstream by the
-# K5Viewer feature-negotiation packet, so PTT lives at 0x06 (see
-# SERIAL_PTT_TYPE in App/driver/keyboard.c).
-PTT_TYPE = 0x06
+# Host->radio packet type for serial PTT (SERIAL_PTT_TYPE in keyboard.c).
+# Upstream's K5Viewer feature packet reuses 0x05, but behind the other prefix
+# (55 AA ... vs AA 55 ...), so the two never collide.
+PTT_TYPE = 0x05
 MAX_DIFF = 128 * 9          # firmware sends at most 128 chunks, 9 bytes each
 KEEPALIVE = b"\x55\xAA\x00\x00"
 # The firmware's keepAlive counter (max 15) decrements on every SCREENSHOT_Update
